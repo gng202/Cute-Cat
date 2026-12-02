@@ -5,4 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/Cute-Cat/',
   plugins: [react(), tailwindcss()],
+  build: {
+    target: 'es2020',
+  },
 })

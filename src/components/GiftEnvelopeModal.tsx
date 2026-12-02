@@ -24,7 +24,7 @@ export const GiftEnvelopeModal: React.FC<GiftEnvelopeModalProps> = ({
   const [saving, setSaving] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  const effectiveLang = lang;
+  const effectiveLang = card.lang ?? lang;
   const theme = CARD_THEMES.find((item) => item.id === card.theme) ?? CARD_THEMES[0];
 
   const handleOpenEnvelope = () => {

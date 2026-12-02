@@ -32,6 +32,10 @@ const INITIAL_AFFECTION: Record<CatId, number> = {
   pudding: 10,
 };
 
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 function createInitialState(): PersistedState {
   return {
     lang: 'en',
@@ -41,11 +45,11 @@ function createInitialState(): PersistedState {
     santasKey: false,
     buddyMinimized: false,
     selectedCatId: 'mewmew',
-    outfits: structuredClone(DEFAULT_OUTFITS),
+    outfits: deepClone(DEFAULT_OUTFITS),
     affection: { ...INITIAL_AFFECTION },
     openedAdventDays: [],
     totalPets: 0,
-    tree: structuredClone(DEFAULT_TREE_STATE),
+    tree: deepClone(DEFAULT_TREE_STATE),
   };
 }
 
