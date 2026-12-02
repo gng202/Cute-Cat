@@ -405,10 +405,12 @@ export const CAFE_TREATS: CafeTreat[] = [
   },
 ];
 
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   {
     id: 'mewmew-crown',
-    src: '/art/gallery-mewmew.jpg',
+    src: publicAsset('art/gallery-mewmew.jpg'),
     title: { en: "Mew Mew's Starlight Crown", vi: 'Vương Miện Ánh Sao Của Mew Mew' },
     caption: {
       en: 'Our flagship cotton-candy cloud kitty curled up beside her sparkling pastel mini tree and pink marshmallow cocoa.',
@@ -419,7 +421,7 @@ export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   },
   {
     id: 'hero-cafe',
-    src: '/art/hero-cafe.jpg',
+    src: publicAsset('art/hero-cafe.jpg'),
     title: { en: 'Mew Mew Winter Lounge', vi: 'Phòng Ấm Tiệm Mèo Mew Mew' },
     caption: {
       en: 'Twinkling fairy lights, a mint frosted tree, and cozy kitties waiting for the snow to sparkle outside.',
@@ -430,7 +432,7 @@ export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   },
   {
     id: 'cocoa-time',
-    src: '/art/gallery-cocoa.jpg',
+    src: publicAsset('art/gallery-cocoa.jpg'),
     title: { en: 'Marshmallow Cocoa Time', vi: 'Giờ Uống Ca Cao Marshmallow' },
     caption: {
       en: 'Mochi and Yuzu sharing steaming cups of peppermint cocoa topped with smiling kitten marshmallows by the frosty window.',
@@ -441,7 +443,7 @@ export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   },
   {
     id: 'pastel-tree',
-    src: '/art/gallery-tree.jpg',
+    src: publicAsset('art/gallery-tree.jpg'),
     title: { en: 'Trimming the Pastel Tree', vi: 'Cùng Trang Trí Cây Thông Pastel' },
     caption: {
       en: 'Matcha hangs the golden bell while Berry wraps ornaments—and Taro gets joyfully tangled in warm fairy lights!',
@@ -452,7 +454,7 @@ export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   },
   {
     id: 'snow-wonderland',
-    src: '/art/gallery-snow.jpg',
+    src: publicAsset('art/gallery-snow.jpg'),
     title: { en: 'Snowy Paw Wonderland', vi: 'Xứ Sở Dấu Chân Tuyết Trắng' },
     caption: {
       en: 'Bundled in earmuffs and tiny snow booties, the café crew builds a winking giant snowkitty under lavender skies.',
@@ -463,7 +465,7 @@ export const GALLERY_POSTCARDS: GalleryPostcard[] = [
   },
   {
     id: 'patisserie',
-    src: '/art/gallery-patisserie.jpg',
+    src: publicAsset('art/gallery-patisserie.jpg'),
     title: { en: 'Holiday Kitty Patisserie', vi: 'Tiệc Bánh Ngọt Mèo Giáng Sinh' },
     caption: {
       en: 'Strawberry cat-ear shortcake, sleeping kitten macarons, sparkle paw cookies, and one very eager little taster!',

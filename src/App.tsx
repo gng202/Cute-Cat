@@ -37,7 +37,7 @@ import type { CatId, PlayroomTab, RoomId, SharedCardPayload } from './types';
 import { audioEngine, type MusicTrack } from './utils/audio';
 import { readCardFromHash } from './utils/cardShare';
 
-const ROOM_ITEMS: { id: RoomId; icon: React.FC<{ className?: string }> }[] = [
+const ROOM_ITEMS: { id: RoomId; icon: React.FC<{ className?: string; strokeWidth?: number }> }[] = [
   { id: 'lounge', icon: Home },
   { id: 'advent', icon: Gift },
   { id: 'cafe', icon: Coffee },
@@ -88,6 +88,14 @@ export function App() {
   const lang = state.lang;
   const nightMode = state.nightMode;
 
+  // Native mobile polish: sync browser status-bar theme-color to active Day/Night header color
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', nightMode ? '#1b1528' : '#faf5f2');
+    }
+  }, [nightMode]);
+
   useEffect(() => {
     const onHashChange = () => {
       const parsed = readCardFromHash();
@@ -109,7 +117,7 @@ export function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const id = window.setTimeout(() => setToast(null), 3200);
+    const id = window.setTimeout(() => setToast(null), 3000);
     return () => window.clearTimeout(id);
   }, [toast]);
 
@@ -127,7 +135,7 @@ export function App() {
       setMusicPlaying(true);
     }
     setMusicPromptDismissed(true);
-    showToast(`🎵 ${lang === 'vi' ? next.nameVi : next.nameEn}`);
+    showToast(lang === 'vi' ? next.nameVi : next.nameEn);
   };
 
   const handleNavigate = (room: RoomId, nextPlayroomTab?: PlayroomTab) => {
@@ -165,51 +173,60 @@ export function App() {
 
   return (
     <div
-      className={`kawaii-bg relative min-h-screen pb-24 transition-colors duration-500 md:pb-12 ${
+      className={`kawaii-bg relative min-h-[100dvh] pb-24 transition-colors duration-300 md:pb-12 ${
         nightMode ? 'night-theme' : ''
       }`}
     >
-      {/* Gentle Falling Pastel Snow */}
       <SnowfallOverlay enabled={state.snowEnabled} />
 
-      {/* Sticky Pastel Stationery Header */}
-      <header className="night-header sticky top-0 z-40 border-b-2 border-[#f7d8e8] bg-[#fff7fb]/92 backdrop-blur-md transition-colors duration-500">
+      {/* Sticky Stationery Header */}
+      <header className="night-header sticky top-0 z-40 border-b border-[#ebdce3] bg-[#faf5f2]/94 backdrop-blur-md transition-colors duration-300">
         <FairyLightsBar />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 pb-2.5 pt-0.5 sm:px-5">
-          {/* Brand Crest */}
+          {/* Bespoke Vector Brand Crest (zero OS emojis) */}
           <button
             type="button"
             onClick={() => {
               audioEngine.playMewMew();
               handleNavigate('lounge');
             }}
-            className="flex items-center gap-2 text-left transition active:scale-95"
+            className="pressable flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-[#ffb7d5] via-[#ffd4e8] to-[#d8c7ff] text-xl shadow-sm">
-              🐱
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e8cad8] bg-[#fcebf1]">
+              <svg viewBox="0 0 36 36" className="h-6 w-6" aria-hidden="true">
+                <path
+                  d="M8 15 L10 7 L16 12 Q18 11.5 20 12 L26 7 L28 15 Q30 22 25 27 Q18 31 11 27 Q6 22 8 15 Z"
+                  fill="#fffdfc"
+                  stroke="#5c3f4b"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                />
+                <circle cx="14" cy="19.5" r="1.6" fill="#5c3f4b" />
+                <circle cx="22" cy="19.5" r="1.6" fill="#5c3f4b" />
+                <circle cx="11.2" cy="22" r="1.8" fill="#f59dc1" />
+                <circle cx="24.8" cy="22" r="1.8" fill="#f59dc1" />
+                <path d="M16 22 Q18 24 20 22" fill="none" stroke="#5c3f4b" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
             </span>
             <div className="leading-tight">
-              <div className="flex items-center gap-1">
-                <span className="font-display night-ink text-lg font-extrabold text-[#5b414c] sm:text-xl">
-                  {t(UI.brandTitle, lang)}
-                </span>
-                <span className="text-sm">🎄</span>
-              </div>
-              <p className="night-muted text-[11px] font-bold text-[#a4758a]">
+              <span className="font-display night-ink block text-lg font-semibold text-[#453039] sm:text-xl">
+                {t(UI.brandTitle, lang)}
+              </span>
+              <p className="night-muted text-[11px] font-semibold text-[#8a6d7b]">
                 {t(UI.brandSubtitle, lang)}
               </p>
             </div>
           </button>
 
           {/* Desktop Countdown Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-[#f5cde0] bg-white/92 px-3.5 py-1.5 text-xs font-extrabold text-[#7d4e66] shadow-2xs lg:flex">
-            <span>❄️</span>
+          <div className="hidden items-center gap-2 rounded-full border border-[#ebdce3] bg-white/94 px-3.5 py-1.5 text-xs font-bold text-[#6d4557] lg:flex">
+            <Snowflake className="h-3.5 w-3.5 text-[#c94a76]" strokeWidth={1.9} />
             {countdown.isChristmas ? (
-              <span className="text-[#d64a84]">{t(UI.christmasToday, lang)}</span>
+              <span className="text-[#c94a76]">{t(UI.christmasToday, lang)}</span>
             ) : (
               <>
-                <span className="text-[#a4758a]">{t(UI.countdownTitle, lang)}</span>
-                <span className="tabular-nums text-[#cf4d84]">
+                <span className="text-[#8a6d7b]">{t(UI.countdownTitle, lang)}</span>
+                <span className="tabular-nums text-[#b53e68]">
                   {countdown.days}
                   {t(UI.days, lang)} {String(countdown.hours).padStart(2, '0')}
                   {t(UI.hours, lang)} {String(countdown.minutes).padStart(2, '0')}
@@ -220,24 +237,24 @@ export function App() {
             )}
           </div>
 
-          {/* Right Header Controls */}
+          {/* Controls */}
           <div className="flex items-center gap-1.5">
-            {/* Music Box Toggle + Next Track */}
-            <div className="flex items-center overflow-hidden rounded-full border border-[#f3c9de] bg-white shadow-2xs">
+            {/* Music Box */}
+            <div className="flex items-center overflow-hidden rounded-full border border-[#e7d4de] bg-white">
               <button
                 type="button"
                 onClick={handleToggleMusic}
                 aria-label={musicPlaying ? t(UI.musicPlaying, lang) : t(UI.musicPlay, lang)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold transition ${
+                className={`pressable inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold ${
                   musicPlaying
-                    ? 'bg-gradient-to-r from-[#ff94c0] to-[#f47cac] text-white'
-                    : 'text-[#8c5270] hover:bg-[#fff0f7]'
+                    ? 'bg-[#c94a76] text-white'
+                    : 'text-[#6d4557] hover:bg-[#fcf2f6]'
                 }`}
               >
                 {musicPlaying ? (
-                  <Pause className="h-3.5 w-3.5" />
+                  <Pause className="h-3.5 w-3.5" strokeWidth={2} />
                 ) : (
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5" strokeWidth={2} />
                 )}
                 <span className="hidden sm:inline">
                   {musicPlaying
@@ -253,14 +270,14 @@ export function App() {
                   onClick={handleNextTrack}
                   title={t(UI.musicNext, lang)}
                   aria-label={t(UI.musicNext, lang)}
-                  className="border-l border-[#f6d9e8] bg-[#fff5fa] px-2 py-1.5 text-[#a74d78] transition hover:bg-[#ffe4f0]"
+                  className="pressable border-l border-[#ebdce3] bg-[#faf5f7] px-2 py-1.5 text-[#8a4d68] hover:bg-[#f5e5ee]"
                 >
-                  <SkipForward className="h-3.5 w-3.5" />
+                  <SkipForward className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
               )}
             </div>
 
-            {/* Day Pastel / Starry Winter Night Mode Toggle */}
+            {/* Day / Starry Night */}
             <button
               type="button"
               onClick={() => {
@@ -269,16 +286,16 @@ export function App() {
               }}
               title={nightMode ? t(UI.dayMode, lang) : t(UI.nightMode, lang)}
               aria-label={nightMode ? t(UI.dayMode, lang) : t(UI.nightMode, lang)}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border transition active:scale-95 ${
+              className={`pressable flex h-8 w-8 items-center justify-center rounded-full border ${
                 nightMode
-                  ? 'border-[#f4cd6d] bg-[#3b295e] text-[#ffe17d] shadow-xs'
-                  : 'border-[#f2d2e3] bg-[#fff5fa] text-[#9b6cb8]'
+                  ? 'border-[#e5c273] bg-[#2f234a] text-[#ffe17d]'
+                  : 'border-[#e7d4de] bg-white text-[#7b588e]'
               }`}
             >
-              {nightMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {nightMode ? <Sun className="h-4 w-4" strokeWidth={1.9} /> : <Moon className="h-4 w-4" strokeWidth={1.9} />}
             </button>
 
-            {/* Snow Toggle */}
+            {/* Snow */}
             <button
               type="button"
               onClick={() => {
@@ -287,35 +304,35 @@ export function App() {
               }}
               title={state.snowEnabled ? t(UI.snowOn, lang) : t(UI.snowOff, lang)}
               aria-label={state.snowEnabled ? t(UI.snowOn, lang) : t(UI.snowOff, lang)}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border transition active:scale-95 ${
+              className={`pressable flex h-8 w-8 items-center justify-center rounded-full border ${
                 state.snowEnabled
-                  ? 'border-[#c8e7ff] bg-[#edf7ff] text-[#5594c7]'
-                  : 'border-[#edd7e3] bg-white text-[#b496a5]'
+                  ? 'border-[#c5dff5] bg-[#eef6fd] text-[#4a85b8]'
+                  : 'border-[#e7d4de] bg-white text-[#a48d98]'
               }`}
             >
-              <Snowflake className="h-4 w-4" />
+              <Snowflake className="h-4 w-4" strokeWidth={1.9} />
             </button>
 
-            {/* SFX Toggle */}
+            {/* SFX */}
             <button
               type="button"
               onClick={toggleSfx}
               title={state.sfxEnabled ? t(UI.sfxOn, lang) : t(UI.sfxOff, lang)}
               aria-label={state.sfxEnabled ? t(UI.sfxOn, lang) : t(UI.sfxOff, lang)}
-              className={`hidden h-8 w-8 items-center justify-center rounded-full border transition active:scale-95 sm:flex ${
+              className={`pressable hidden h-8 w-8 items-center justify-center rounded-full border sm:flex ${
                 state.sfxEnabled
-                  ? 'border-[#e0d3fc] bg-[#f4efff] text-[#7a5dc4]'
-                  : 'border-[#edd7e3] bg-white text-[#b496a5]'
+                  ? 'border-[#e7d4de] bg-white text-[#c94a76]'
+                  : 'border-[#e7d4de] bg-white text-[#a48d98]'
               }`}
             >
               {state.sfxEnabled ? (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-4 w-4" strokeWidth={1.9} />
               ) : (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-4 w-4" strokeWidth={1.9} />
               )}
             </button>
 
-            {/* Bilingual EN / VI Switcher */}
+            {/* EN / VI */}
             <button
               type="button"
               onClick={() => {
@@ -323,18 +340,18 @@ export function App() {
                 setLang(lang === 'en' ? 'vi' : 'en');
               }}
               aria-label="Switch language"
-              className="flex items-center rounded-full border border-[#f2c8dd] bg-white p-0.5 text-[11px] font-extrabold shadow-2xs"
+              className="pressable flex items-center rounded-full border border-[#e7d4de] bg-white p-0.5 text-[11px] font-bold"
             >
               <span
-                className={`rounded-full px-2 py-1 transition ${
-                  lang === 'en' ? 'bg-[#ff8ebb] text-white' : 'text-[#9e7488]'
+                className={`rounded-full px-2 py-1 transition-colors duration-150 ${
+                  lang === 'en' ? 'bg-[#c94a76] text-white' : 'text-[#8a6d7b]'
                 }`}
               >
                 EN
               </span>
               <span
-                className={`rounded-full px-2 py-1 transition ${
-                  lang === 'vi' ? 'bg-[#a68cf7] text-white' : 'text-[#9e7488]'
+                className={`rounded-full px-2 py-1 transition-colors duration-150 ${
+                  lang === 'vi' ? 'bg-[#c94a76] text-white' : 'text-[#8a6d7b]'
                 }`}
               >
                 VI
@@ -343,17 +360,17 @@ export function App() {
           </div>
         </div>
 
-        {/* Mobile Compact Countdown Bar */}
-        <div className="night-subbar flex items-center justify-center gap-2 border-t border-[#fce6f0] bg-white/75 px-3 py-1 text-[11px] font-extrabold text-[#7d4e66] lg:hidden">
-          <span>❄️</span>
+        {/* Mobile Countdown Strip */}
+        <div className="night-subbar flex items-center justify-center gap-2 border-t border-[#efe2e8] bg-[#fffdfc]/85 px-3 py-1 text-[11px] font-bold text-[#755b66] lg:hidden">
+          <Snowflake className="h-3 w-3 text-[#c94a76]" strokeWidth={2} />
           {countdown.isChristmas ? (
-            <span className="text-[#ff8ebb]">{t(UI.christmasToday, lang)}</span>
+            <span className="text-[#c94a76]">{t(UI.christmasToday, lang)}</span>
           ) : (
             <>
-              <span className="night-muted text-[#a4758a]">{t(UI.countdownTitle, lang)}:</span>
-              <span className={`tabular-nums ${nightMode ? 'text-[#ffb7d5]' : 'text-[#cf4d84]'}`}>
+              <span className="night-muted text-[#8a6d7b]">{t(UI.countdownTitle, lang)}:</span>
+              <span className={`tabular-nums ${nightMode ? 'text-[#f7a8c7]' : 'text-[#b53e68]'}`}>
                 {countdown.days}
-                {t(UI.days, lang)} • {String(countdown.hours).padStart(2, '0')}
+                {t(UI.days, lang)} · {String(countdown.hours).padStart(2, '0')}
                 {t(UI.hours, lang)} {String(countdown.minutes).padStart(2, '0')}
                 {t(UI.mins, lang)} {String(countdown.seconds).padStart(2, '0')}
                 {t(UI.secs, lang)}
@@ -363,16 +380,16 @@ export function App() {
         </div>
       </header>
 
-      {/* Cozy Music Box Invite Ribbon */}
+      {/* Music Box Invitation Bar */}
       {!musicPlaying && !musicPromptDismissed && (
         <div className="mx-auto mt-3 max-w-5xl px-3 sm:px-5">
-          <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-[#f4cde0] bg-gradient-to-r from-[#fff0f7] via-[#f4efff] to-[#e9faf5] px-3.5 py-2 shadow-xs">
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#ebdce3] bg-[#fffdfc] px-3.5 py-2 shadow-2xs">
             <button
               type="button"
               onClick={handleToggleMusic}
-              className="flex flex-1 items-center gap-2 text-left text-xs font-extrabold text-[#7d4963]"
+              className="pressable flex flex-1 items-center gap-2.5 text-left text-xs font-bold text-[#5b3f4c]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff8ebb] text-white shadow-2xs">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#c94a76] text-white">
                 <Music className="h-3.5 w-3.5" />
               </span>
               <span>{t(UI.musicBannerCta, lang)}</span>
@@ -381,20 +398,20 @@ export function App() {
               type="button"
               onClick={() => setMusicPromptDismissed(true)}
               aria-label="Dismiss"
-              className="rounded-full px-2 py-0.5 text-xs font-bold text-[#a88295] hover:bg-white/60"
+              className="pressable rounded-full px-2 py-0.5 text-xs font-bold text-[#9a7e8b] hover:bg-[#faf2f6]"
             >
-              ✕
+              ×
             </button>
           </div>
         </div>
       )}
 
-      {/* Desktop Scalloped Room Tabs */}
+      {/* Desktop Segmented Navigation */}
       <nav
         aria-label="Café rooms"
         className="mx-auto mt-4 hidden max-w-5xl justify-center px-5 md:flex"
       >
-        <div className="stationery-pill inline-flex items-center gap-1.5 rounded-full p-1.5">
+        <div className="stationery-pill inline-flex items-center gap-1 rounded-full p-1">
           {ROOM_ITEMS.map(({ id, icon: Icon }) => {
             const active = activeRoom === id;
             const showDot = id === 'advent' && hasUnopenedToday;
@@ -406,18 +423,18 @@ export function App() {
                   audioEngine.playTap();
                   handleNavigate(id);
                 }}
-                className={`relative inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-extrabold transition active:scale-95 ${
+                className={`pressable relative inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold ${
                   active
-                    ? 'bg-gradient-to-r from-[#ff8ebb] to-[#f479ac] text-white shadow-md shadow-[#ff9ec6]/40'
+                    ? 'bg-[#c94a76] text-white shadow-xs'
                     : nightMode
-                      ? 'text-[#e5d4f2] hover:bg-white/10'
-                      : 'text-[#7c5869] hover:bg-[#fff0f7]'
+                      ? 'text-[#dfd2ee] hover:bg-white/10'
+                      : 'text-[#6e5460] hover:bg-[#faf2f6]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4" strokeWidth={1.9} />
                 <span>{t(UI.rooms[id], lang)}</span>
                 {showDot && !active && (
-                  <span className="absolute right-2.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff5c9e]" />
+                  <span className="absolute right-2.5 top-1.5 h-2 w-2 rounded-full bg-[#c94a76]" />
                 )}
               </button>
             );
@@ -425,7 +442,7 @@ export function App() {
         </div>
       </nav>
 
-      {/* Main Room Content */}
+      {/* Main Content */}
       <main className="mx-auto mt-3.5 max-w-5xl px-3 sm:px-5 md:mt-5">
         {activeRoom === 'lounge' && (
           <LoungeRoom
@@ -467,24 +484,23 @@ export function App() {
 
         {activeRoom === 'playroom' && (
           <div className="space-y-4">
-            {/* Playroom 2-Pill Sub-Switcher: Dress-Up | Cat Tree */}
             <div className="flex justify-center">
-              <div className="stationery-pill inline-grid w-full max-w-sm grid-cols-2 gap-1.5 rounded-full p-1.5">
+              <div className="stationery-pill inline-grid w-full max-w-sm grid-cols-2 gap-1 rounded-full p-1">
                 <button
                   type="button"
                   onClick={() => {
                     audioEngine.playTap();
                     setPlayroomTab('boutique');
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition active:scale-95 sm:text-sm ${
+                  className={`pressable inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
                     playroomTab === 'boutique'
-                      ? 'bg-gradient-to-r from-[#ff8ebb] to-[#f479ac] text-white shadow-sm'
+                      ? 'bg-[#c94a76] text-white'
                       : nightMode
-                        ? 'text-[#e5d4f2] hover:bg-white/10'
-                        : 'text-[#835a6d] hover:bg-[#fff0f7]'
+                        ? 'text-[#dfd2ee] hover:bg-white/10'
+                        : 'text-[#6e5460] hover:bg-[#faf2f6]'
                   }`}
                 >
-                  <Shirt className="h-4 w-4" />
+                  <Shirt className="h-4 w-4" strokeWidth={1.9} />
                   <span>{t(UI.playroomTabs.boutique, lang)}</span>
                 </button>
                 <button
@@ -493,15 +509,15 @@ export function App() {
                     audioEngine.playTap();
                     setPlayroomTab('tree');
                   }}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition active:scale-95 sm:text-sm ${
+                  className={`pressable inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
                     playroomTab === 'tree'
-                      ? 'bg-gradient-to-r from-[#5fc7a9] to-[#49b394] text-white shadow-sm'
+                      ? 'bg-[#2f7d68] text-white'
                       : nightMode
-                        ? 'text-[#e5d4f2] hover:bg-white/10'
-                        : 'text-[#5b7e73] hover:bg-[#eafaf4]'
+                        ? 'text-[#dfd2ee] hover:bg-white/10'
+                        : 'text-[#55746a] hover:bg-[#edf8f4]'
                   }`}
                 >
-                  <TreePine className="h-4 w-4" />
+                  <TreePine className="h-4 w-4" strokeWidth={1.9} />
                   <span>{t(UI.playroomTabs.tree, lang)}</span>
                 </button>
               </div>
@@ -554,15 +570,13 @@ export function App() {
         )}
       </main>
 
-      {/* Cozy Footer */}
-      <footer className="night-muted mx-auto mt-10 hidden max-w-5xl px-5 text-center text-xs font-bold text-[#a47c90] md:block">
-        🐾 Mew Mew Christmas Cat Café • Winter 2026 •{' '}
+      <footer className="night-muted mx-auto mt-10 hidden max-w-5xl px-5 text-center text-xs font-semibold text-[#8e7481] md:block">
+        Mew Mew Christmas Cat Café · Winter 2026 ·{' '}
         {lang === 'vi'
-          ? 'Chúc bạn một mùa Giáng Sinh ngọt ngào và ấm áp!'
-          : 'Wishing you a purr-fectly cozy pastel Christmas!'}
+          ? 'Chúc bạn một mùa Giáng Sinh ngọt ngào và ấm áp'
+          : 'Wishing you a warm and gentle Christmas'}
       </footer>
 
-      {/* Peeking Corner Mew Mew Buddy + Mini Soundboard */}
       <PeekingMewMew
         lang={lang}
         outfit={state.outfits.mewmew}
@@ -570,10 +584,10 @@ export function App() {
         onToggleMinimized={toggleBuddyMinimized}
       />
 
-      {/* Mobile-First Thumb Bottom Navigation Bar */}
+      {/* Native-feeling Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="night-bottom-nav pb-safe fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#f6d5e6] bg-[#fff9fc]/95 px-2 pt-1.5 shadow-[0_-8px_24px_-8px_rgba(170,108,139,0.22)] backdrop-blur-md md:hidden"
+        className="night-bottom-nav pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[#ebdce3] bg-[#fffdfc]/96 px-2 pt-1.5 shadow-[0_-6px_20px_-10px_rgba(72,42,56,0.18)] backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
           {ROOM_ITEMS.map(({ id, icon: Icon }) => {
@@ -587,23 +601,23 @@ export function App() {
                   audioEngine.playTap();
                   handleNavigate(id);
                 }}
-                className={`relative flex flex-col items-center justify-center rounded-2xl py-1.5 transition active:scale-90 ${
+                className={`pressable relative flex flex-col items-center justify-center rounded-xl py-1.5 ${
                   active
                     ? nightMode
-                      ? 'bg-[#4f3975] text-[#ffb7d5]'
-                      : 'bg-gradient-to-b from-[#ffe4f0] to-[#f1eaff] text-[#c74980]'
+                      ? 'bg-[#3c2d5c] text-[#f7a8c7]'
+                      : 'bg-[#fcebf1] text-[#b53e68]'
                     : nightMode
-                      ? 'text-[#c4b1da]'
-                      : 'text-[#957183]'
+                      ? 'text-[#bfb0d4]'
+                      : 'text-[#876a78]'
                 }`}
               >
                 <div className="relative">
-                  <Icon className={`h-5 w-5 ${active ? 'scale-110' : ''} transition-transform`} />
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.1 : 1.75} />
                   {showDot && (
-                    <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ff5c9e]" />
+                    <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[#c94a76]" />
                   )}
                 </div>
-                <span className="mt-0.5 text-[10px] leading-tight font-extrabold">
+                <span className="mt-0.5 text-[10px] leading-tight font-bold">
                   {t(UI.rooms[id], lang)}
                 </span>
               </button>
@@ -612,7 +626,6 @@ export function App() {
         </div>
       </nav>
 
-      {/* Animated Gift-Envelope Modal */}
       {envelopeCard && (
         <GiftEnvelopeModal
           card={envelopeCard}
@@ -622,9 +635,8 @@ export function App() {
         />
       )}
 
-      {/* Pastel Toast Notification */}
       {toast && (
-        <div className="animate-pop-in fixed bottom-22 left-1/2 z-50 -translate-x-1/2 rounded-full border-2 border-white bg-[#5b414c]/95 px-4 py-2 text-center text-xs font-extrabold text-white shadow-lg md:bottom-8">
+        <div className="animate-pop-in fixed bottom-22 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/25 bg-[#3b2832]/95 px-4 py-2 text-center text-xs font-bold text-white shadow-lg md:bottom-8">
           {toast}
         </div>
       )}

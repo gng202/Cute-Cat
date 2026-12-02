@@ -92,7 +92,7 @@ export function decodeSharedCard(encoded: string): SharedCardPayload | null {
 
 export function buildCardShareUrl(payload: SharedCardPayload): string {
   const token = encodeSharedCard(payload);
-  const url = new URL(window.location.href);
+  const url = new URL(import.meta.env.BASE_URL, window.location.origin);
   url.hash = `card=${token}`;
   return url.toString();
 }
@@ -232,14 +232,10 @@ export async function exportCardAsPng(
   ctx.stroke();
 
   ctx.fillStyle = theme.accent;
-  ctx.font = '800 32px "Baloo 2", "Nunito", sans-serif';
+  ctx.font = '700 28px "Fraunces", "Nunito", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(
-    payload.lang === 'vi' ? '🎄 MERRY CHRISTMAS • MEW MEW 🐱' : '🎄 MERRY CHRISTMAS • MEW MEW 🐱',
-    W / 2,
-    154,
-  );
+  ctx.fillText('MERRY CHRISTMAS · MEW MEW', W / 2, 154);
 
   // 5. Soft halo circle behind chibi cat
   ctx.beginPath();

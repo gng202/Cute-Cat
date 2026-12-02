@@ -115,14 +115,14 @@ export async function exportTreeAsPng(
   ctx.strokeStyle = nightMode ? '#d8b8ff' : '#f5c2da';
   ctx.stroke();
 
-  ctx.fillStyle = nightMode ? '#ffe9f4' : '#c95085';
-  ctx.font = '800 32px "Baloo 2", "Nunito", sans-serif';
+  ctx.fillStyle = nightMode ? '#ffe9f4' : '#b53e68';
+  ctx.font = '700 30px "Fraunces", "Nunito", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(
     lang === 'vi'
-      ? '🎄 CÂY THÔNG GIÁNG SINH MEW MEW 🐱'
-      : '🎄 MEW MEW CHRISTMAS CAT TREE 🐱',
+      ? 'CÂY THÔNG GIÁNG SINH · MEW MEW'
+      : 'MEW MEW · CHRISTMAS CAT TREE',
     W / 2,
     138,
   );

@@ -1,108 +1,163 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Baloo 2", ui-rounded, "Nunito", system-ui, sans-serif;
-  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
-  --color-pink-cotton: #ffb7d5;
-  --color-pink-soft: #ffe4f0;
-  --color-lavender-snow: #d8c7ff;
-  --color-lavender-soft: #f0eaff;
-  --color-mint-frost: #b8f2e6;
-  --color-mint-soft: #e3faf5;
-  --color-cream-warm: #fff9f5;
-  --color-cocoa-ink: #5b414c;
-  --color-cocoa-soft: #8c6b79;
-  --color-gold-sparkle: #f7c96e;
+  --font-display: "Fraunces", Georgia, ui-serif, serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  /* Emil Kowalski custom easing curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Japanese Winter Stationery Palette — disciplined, warm, tactile */
+  --paper-bg: #faf5f2;
+  --surface: #fffdfc;
+  --surface-tint: #f8eff2;
+  --border-hairline: #ebdce3;
+  --border-strong: #dfc5d1;
+  --ink-primary: #453039;
+  --ink-secondary: #755b66;
+  --ink-muted: #937884;
+  --accent-berry: #c94a76;
+  --accent-berry-hover: #b33c66;
+  --accent-berry-soft: #fcebf1;
+  --accent-sage: #2f7d68;
+  --accent-sage-soft: #e8f6f1;
+  --accent-gold: #b88228;
+  --accent-gold-soft: #fdf4df;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overscroll-behavior: none;
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  /* Native mobile feel: prevent iOS input focus zoom (16px minimum) */
+  input, textarea, select {
+    font-size: 16px;
+  }
+
+  /* Native mobile feel: instant taps, no double-tap zoom delay */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Native mobile feel: controls don't select text on long-press (body remains selectable) */
+  button, [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 }
 
-/* Pastel Japanese stationery dot-grid background */
+/* Tactile press button utility (Emil Kowalski: scale 0.97, 150ms custom ease-out, explicit props) */
+.pressable {
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 180ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Hover lift gated to true hover devices so mobile taps never get stuck */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 150ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Warm cotton-paper winter stationery backdrop (calm, zero neon blobs) */
 .kawaii-bg {
-  background-color: #fff7fa;
+  background-color: #faf5f2;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(255, 183, 213, 0.34), transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(216, 199, 255, 0.36), transparent 36%),
-    radial-gradient(circle at 50% 92%, rgba(184, 242, 230, 0.35), transparent 42%),
-    radial-gradient(rgba(229, 173, 199, 0.35) 1.25px, transparent 1.25px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    radial-gradient(circle at 12% 0%, rgba(244, 198, 217, 0.22), transparent 44%),
+    radial-gradient(circle at 90% 4%, rgba(215, 203, 245, 0.2), transparent 42%),
+    radial-gradient(rgba(198, 165, 179, 0.24) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
   background-attachment: fixed;
 }
 
-/* Stationery card styling */
+/* Crisp 1px editorial stationery card with soft physical shadow */
 .stationery-card {
-  background: rgba(255, 252, 253, 0.92);
-  border: 2px solid #f7d6e6;
+  background: rgba(255, 253, 252, 0.96);
+  border: 1px solid #eadce3;
   box-shadow:
-    0 10px 28px -10px rgba(170, 108, 139, 0.2),
-    0 2px 0 0 #ffe8f2 inset;
+    0 1px 2px rgba(72, 42, 56, 0.04),
+    0 10px 28px -16px rgba(72, 42, 56, 0.14);
 }
 
 .stationery-pill {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1.5px solid #f5cde0;
-  box-shadow: 0 4px 12px -4px rgba(173, 114, 145, 0.22);
+  background: rgba(255, 253, 252, 0.94);
+  border: 1px solid #eadce3;
+  box-shadow:
+    0 1px 2px rgba(72, 42, 56, 0.04),
+    0 6px 18px -10px rgba(72, 42, 56, 0.14);
 }
 
-/* Washi tape decorative strip */
+.sticky-mirror-surface {
+  background: #fffdfc !important;
+}
+
+/* Washi tape decorative strip for gallery postcards */
 .washi-tape {
   position: relative;
 }
 .washi-tape::before {
   content: "";
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 50%;
-  transform: translateX(-50%) rotate(-2deg);
-  width: 74px;
-  height: 20px;
-  border-radius: 4px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 68px;
+  height: 18px;
+  border-radius: 3px;
   background: repeating-linear-gradient(
     -45deg,
-    rgba(255, 183, 213, 0.78),
-    rgba(255, 183, 213, 0.78) 6px,
-    rgba(255, 235, 244, 0.85) 6px,
-    rgba(255, 235, 244, 0.85) 12px
+    rgba(232, 167, 193, 0.65),
+    rgba(232, 167, 193, 0.65) 6px,
+    rgba(255, 244, 248, 0.88) 6px,
+    rgba(255, 244, 248, 0.88) 12px
   );
-  box-shadow: 0 2px 6px rgba(138, 86, 112, 0.14);
+  box-shadow: 0 1px 3px rgba(88, 52, 68, 0.12);
   z-index: 10;
   pointer-events: none;
 }
 
-/* Custom Animations */
+/* Purposeful GPU-only (transform & opacity) animations */
 @keyframes snowfall {
   0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
     opacity: 0;
   }
   12% {
-    opacity: var(--snow-opacity, 0.85);
+    opacity: var(--snow-opacity, 0.72);
   }
   88% {
-    opacity: var(--snow-opacity, 0.85);
+    opacity: var(--snow-opacity, 0.72);
   }
   100% {
-    transform: translate3d(var(--snow-drift, 24px), 106vh, 0) rotate(360deg);
+    transform: translate3d(var(--snow-drift, 20px), 104vh, 0) rotate(240deg);
     opacity: 0;
-  }
-}
-
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
   }
 }
 
@@ -111,98 +166,105 @@
     transform: scaleY(1) scaleX(1);
   }
   50% {
-    transform: scaleY(1.022) scaleX(0.99);
+    transform: scaleY(1.018) scaleX(0.992);
   }
 }
 
 @keyframes tailWag {
   0%, 100% {
-    transform: rotate(-7deg);
+    transform: rotate(-6deg);
   }
   50% {
-    transform: rotate(11deg);
+    transform: rotate(9deg);
   }
 }
 
 @keyframes earTwitch {
-  0%, 88%, 100% {
+  0%, 90%, 100% {
     transform: rotate(0deg);
   }
-  92% {
-    transform: rotate(-7deg);
+  94% {
+    transform: rotate(-6deg);
   }
-  96% {
-    transform: rotate(4deg);
+  97% {
+    transform: rotate(3deg);
   }
 }
 
 @keyframes catBlink {
-  0%, 92%, 100% {
+  0%, 93%, 100% {
     transform: scaleY(1);
   }
-  96% {
+  96.5% {
     transform: scaleY(0.08);
   }
 }
 
 @keyframes purrBounce {
   0% {
-    transform: scale(1) rotate(0deg);
+    transform: scale(1);
   }
-  25% {
-    transform: scale(1.08, 0.94) rotate(-2.5deg);
+  30% {
+    transform: scale(1.05, 0.96);
   }
-  55% {
-    transform: scale(0.96, 1.06) rotate(2.5deg);
-  }
-  80% {
-    transform: scale(1.03, 0.98) rotate(-1deg);
+  65% {
+    transform: scale(0.98, 1.03);
   }
   100% {
-    transform: scale(1) rotate(0deg);
+    transform: scale(1);
   }
 }
 
 @keyframes heartRise {
   0% {
-    transform: translate3d(0, 0, 0) scale(0.5);
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  18% {
     opacity: 1;
   }
-  60% {
-    opacity: 0.95;
-  }
   100% {
-    transform: translate3d(var(--dx, 0px), -84px, 0) scale(1.25) rotate(var(--rot, 12deg));
+    transform: translate3d(var(--dx, 0px), -74px, 0) scale(1.1) rotate(var(--rot, 10deg));
     opacity: 0;
   }
 }
 
 @keyframes sparkleTwinkle {
   0%, 100% {
-    transform: scale(0.75) rotate(0deg);
-    opacity: 0.45;
+    transform: scale(0.85);
+    opacity: 0.5;
   }
   50% {
-    transform: scale(1.2) rotate(18deg);
+    transform: scale(1.12);
     opacity: 1;
   }
 }
 
 @keyframes fairyGlow {
   0%, 100% {
-    opacity: 0.65;
-    filter: brightness(0.95);
+    opacity: 0.72;
   }
   50% {
     opacity: 1;
-    filter: brightness(1.25) drop-shadow(0 0 6px currentColor);
   }
 }
 
-@keyframes popIn {
+/* Emil rule: NEVER scale from 0; start from scale(0.96) + opacity 0, fast custom ease-out */
+@keyframes modalEnter {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(10px);
+    transform: scale(0.96) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes popoverEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(4px);
   }
   100% {
     opacity: 1;
@@ -212,79 +274,83 @@
 
 @keyframes treatFly {
   0% {
-    transform: translate(0, 40px) scale(0.6);
+    transform: translate3d(0, 28px, 0) scale(0.85);
     opacity: 0;
   }
-  30% {
+  28% {
     opacity: 1;
   }
   75% {
-    transform: translate(0, -18px) scale(1.25) rotate(8deg);
+    transform: translate3d(0, -14px, 0) scale(1.1);
     opacity: 1;
   }
   100% {
-    transform: translate(0, -34px) scale(0.4);
+    transform: translate3d(0, -28px, 0) scale(0.9);
     opacity: 0;
   }
 }
 
 .animate-snowfall {
-  animation: snowfall var(--snow-duration, 11s) linear infinite;
-}
-
-.animate-float-slow {
-  animation: floatSlow 3.8s ease-in-out infinite;
+  animation: snowfall var(--snow-duration, 12s) linear infinite;
 }
 
 .animate-cat-breathe {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: catBreathe 3.2s ease-in-out infinite;
+  animation: catBreathe 3.4s ease-in-out infinite;
 }
 
 .animate-tail-wag {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: tailWag 2.8s ease-in-out infinite;
+  animation: tailWag 3s ease-in-out infinite;
 }
 
 .animate-ear-twitch {
   transform-box: fill-box;
   transform-origin: bottom center;
-  animation: earTwitch 5.2s ease-in-out infinite;
+  animation: earTwitch 5.5s ease-in-out infinite;
 }
 
 .animate-cat-blink {
   transform-box: fill-box;
   transform-origin: center;
-  animation: catBlink 4.6s ease-in-out infinite;
+  animation: catBlink 4.8s ease-in-out infinite;
 }
 
 .animate-purr-bounce {
-  animation: purrBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: purrBounce 280ms var(--ease-out);
 }
 
 .animate-heart-rise {
-  animation: heartRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: heartRise 900ms var(--ease-out) forwards;
 }
 
 .animate-sparkle {
-  animation: sparkleTwinkle 2.4s ease-in-out infinite;
+  animation: sparkleTwinkle 2.8s ease-in-out infinite;
 }
 
 .animate-fairy {
-  animation: fairyGlow 2.2s ease-in-out infinite;
+  animation: fairyGlow 2.6s ease-in-out infinite;
 }
 
 .animate-pop-in {
-  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: modalEnter 220ms var(--ease-out) forwards;
+}
+
+.animate-popover {
+  transform-origin: bottom right;
+  animation: popoverEnter 180ms var(--ease-out) forwards;
 }
 
 .animate-treat-fly {
-  animation: treatFly 0.9s ease-out forwards;
+  animation: treatFly 760ms var(--ease-out) forwards;
 }
 
-/* Hide scrollbars nicely for horizontal pill strips on mobile */
+.sheet-scroll {
+  overscroll-behavior: contain;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -293,86 +359,94 @@
   scrollbar-width: none;
 }
 
-/* Safe area bottom padding for notched phones */
 .pb-safe {
-  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+}
+
+/* Reduced motion: keep gentle opacity fades, remove positional/transform loops */
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall,
+  .animate-cat-breathe,
+  .animate-tail-wag,
+  .animate-ear-twitch,
+  .animate-sparkle {
+    animation: none !important;
+  }
+  .animate-pop-in,
+  .animate-popover {
+    animation-duration: 140ms;
+    transform: none !important;
+  }
 }
 
 /* ===================================================
-   Cozy Starry Winter Night Mode (.night-theme)
+   Starry Winter Night Mode (.night-theme)
    =================================================== */
 .night-theme.kawaii-bg {
-  background-color: #1f1633;
+  background-color: #1b1528;
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(255, 160, 212, 0.2), transparent 38%),
-    radial-gradient(circle at 86% 10%, rgba(169, 142, 245, 0.26), transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(132, 227, 204, 0.16), transparent 45%),
-    radial-gradient(rgba(255, 232, 168, 0.32) 1.3px, transparent 1.3px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
-  color: #f8ecf5;
+    radial-gradient(circle at 14% 8%, rgba(214, 128, 173, 0.14), transparent 40%),
+    radial-gradient(circle at 86% 6%, rgba(145, 124, 214, 0.18), transparent 40%),
+    radial-gradient(rgba(255, 232, 174, 0.25) 1.1px, transparent 1.1px);
+  background-size: 100% 100%, 100% 100%, 30px 30px;
+  color: #f6edf4;
 }
 
 .night-theme .stationery-card {
-  background: rgba(45, 31, 69, 0.92);
-  border-color: #70559c;
+  background: rgba(36, 27, 54, 0.94);
+  border-color: rgba(155, 130, 198, 0.28);
   box-shadow:
-    0 14px 32px -12px rgba(10, 6, 22, 0.65),
-    0 1.5px 0 0 rgba(235, 206, 255, 0.16) inset;
+    0 1px 2px rgba(6, 3, 14, 0.35),
+    0 14px 32px -14px rgba(6, 3, 14, 0.65);
 }
 
 .night-theme .stationery-pill {
-  background: rgba(52, 36, 80, 0.92);
-  border-color: #785ca8;
-  box-shadow: 0 6px 18px -6px rgba(8, 4, 18, 0.6);
-}
-
-.night-theme .night-header {
-  background-color: rgba(35, 24, 57, 0.92) !important;
-  border-color: #63498f !important;
-}
-
-.night-theme .night-subbar {
-  background-color: rgba(43, 29, 68, 0.9) !important;
-  border-color: #5b4286 !important;
-}
-
-.night-theme .night-bottom-nav {
-  background-color: rgba(35, 24, 57, 0.96) !important;
-  border-color: #63498f !important;
-}
-
-.sticky-mirror-surface {
-  background: #fffcfe !important;
+  background: rgba(42, 31, 63, 0.94);
+  border-color: rgba(155, 130, 198, 0.32);
+  box-shadow: 0 8px 20px -10px rgba(6, 3, 14, 0.65);
 }
 
 .night-theme .sticky-mirror-surface {
-  background: #2f2049 !important;
+  background: #251c38 !important;
 }
 
-/* Legible moonlight-pastel ink for headings/subtitles inside night containers */
+.night-theme .night-header {
+  background-color: rgba(27, 21, 40, 0.94) !important;
+  border-color: rgba(155, 130, 198, 0.26) !important;
+}
+
+.night-theme .night-subbar {
+  background-color: rgba(34, 26, 51, 0.94) !important;
+  border-color: rgba(155, 130, 198, 0.2) !important;
+}
+
+.night-theme .night-bottom-nav {
+  background-color: rgba(27, 21, 40, 0.96) !important;
+  border-color: rgba(155, 130, 198, 0.26) !important;
+}
+
 .night-theme h1,
 .night-theme h2,
 .night-theme h3,
 .night-theme .night-ink {
-  color: #fff3fa;
+  color: #faf1f7;
 }
 
 .night-theme .night-muted {
-  color: #eadcf7 !important;
+  color: #dfd2ee !important;
 }
 
 .night-theme .stationery-card label {
-  color: #f0e3fb;
+  color: #eae0f7;
 }
 
-/* Keep light-card text crisp inside pastel inner tiles & postcards */
+/* Keep light-card headings crisp inside bright inner cards & postcards */
 .night-theme .bg-white h3,
 .night-theme .bg-white\/92 h3,
 .night-theme [style*="background-color"] h3 {
-  color: #5b414c;
+  color: #453039;
 }
 
 .night-theme .animate-fairy {
-  filter: brightness(1.35) drop-shadow(0 0 8px currentColor);
+  filter: brightness(1.3) drop-shadow(0 0 7px currentColor);
 }
-

@@ -107,35 +107,34 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <section className="stationery-card rounded-[26px] px-4 py-3.5 sm:px-6 sm:py-4">
-        <h2 className="font-display text-2xl font-extrabold text-[#5b414c]">
-          💌 {t(UI.cardsHeading, lang)}
+      <section className="stationery-card rounded-[22px] px-4 py-4 sm:px-6">
+        <h2 className="font-display text-2xl font-semibold text-[#453039]">
+          {t(UI.cardsHeading, lang)}
         </h2>
-        <p className="text-xs font-semibold text-[#8c6b79] sm:text-sm">
+        <p className="night-muted mt-0.5 text-xs font-semibold text-[#755b66] sm:text-sm">
           {t(UI.cardsSub, lang)}
         </p>
       </section>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Live Stationery Postcard Preview + Export Actions */}
-        <section className="space-y-3 lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+        {/* Live Postcard Preview + Export */}
+        <section className="space-y-3 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <div
-            className="relative overflow-hidden rounded-[30px] border-4 p-3.5 shadow-lg transition-colors duration-300"
+            className="relative overflow-hidden rounded-[24px] border-2 p-3.5 shadow-md transition-colors duration-200"
             style={{
-              background: `linear-gradient(155deg, ${theme.bgStart}, ${theme.bgEnd})`,
+              background: `linear-gradient(160deg, ${theme.bgStart}, ${theme.bgEnd})`,
               borderColor: theme.border,
             }}
           >
             <div
-              className="relative rounded-[22px] border-2 border-dashed bg-white/92 p-4 text-center"
+              className="relative rounded-[18px] border border-dashed bg-white/94 p-4 text-center"
               style={{ borderColor: theme.border }}
             >
               <span
-                className="inline-block rounded-full px-3.5 py-1 text-[11px] font-extrabold tracking-wide"
+                className="inline-block rounded-full px-3.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase"
                 style={{ backgroundColor: theme.bgStart, color: theme.accent }}
               >
-                🎄 MERRY CHRISTMAS • MEW MEW 🐱
+                MERRY CHRISTMAS · MEW MEW
               </span>
 
               <div className="relative mx-auto mt-2.5 flex items-center justify-center">
@@ -152,7 +151,7 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                     <span
                       key={`${sid}-${idx}`}
                       style={{ backgroundColor: st.color }}
-                      className={`absolute ${posClasses} flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-xl shadow-xs`}
+                      className={`absolute ${posClasses} flex h-9 w-9 items-center justify-center rounded-full border border-white text-lg shadow-2xs`}
                     >
                       {st.emoji}
                     </span>
@@ -171,14 +170,14 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
               </div>
 
               <h3
-                className="font-display mt-2 text-xl font-extrabold"
+                className="font-display mt-2 text-xl font-semibold"
                 style={{ color: theme.accent }}
               >
-                {lang === 'vi' ? 'Gửi đến' : 'Dear'} {payload.to} ✨
+                {lang === 'vi' ? 'Gửi đến' : 'Dear'} {payload.to}
               </h3>
 
               <div
-                className="mt-2 rounded-2xl border p-3 text-xs leading-relaxed font-bold sm:text-sm"
+                className="mt-2 rounded-xl border p-3 text-xs leading-relaxed font-semibold sm:text-sm"
                 style={{
                   backgroundColor: theme.bgStart,
                   borderColor: theme.border,
@@ -188,30 +187,29 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                 {payload.message}
               </div>
 
-              <p className="font-display mt-2.5 text-sm font-extrabold" style={{ color: theme.ink }}>
-                {lang === 'vi' ? 'Yêu thương từ' : 'With cozy purrs'}, {payload.from} 💗
+              <p className="font-display mt-2.5 text-sm font-semibold" style={{ color: theme.ink }}>
+                {lang === 'vi' ? 'Yêu thương từ' : 'With cozy purrs'}, {payload.from}
               </p>
             </div>
           </div>
 
-          {/* Export & Share Buttons */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="button"
               disabled={exporting}
               onClick={handleDownloadPng}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#ff8ebb] to-[#f478ab] px-4 py-3 text-xs font-extrabold text-white shadow-md shadow-[#ff9ec6]/35 transition hover:brightness-105 active:scale-95 disabled:opacity-60"
+              className="pressable flex items-center justify-center gap-2 rounded-xl bg-[#c94a76] px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#b53d67] disabled:opacity-60"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4" strokeWidth={1.9} />
               <span>{exporting ? t(UI.exporting, lang) : t(UI.downloadPng, lang)}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyShareLink}
-              className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#a68cf7] to-[#8d71e8] px-4 py-3 text-xs font-extrabold text-white shadow-md shadow-[#bda7fa]/35 transition hover:brightness-105 active:scale-95"
+              className="pressable flex items-center justify-center gap-2 rounded-xl bg-[#2f7d68] px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#266957]"
             >
-              <Link2 className="h-4 w-4" />
+              <Link2 className="h-4 w-4" strokeWidth={1.9} />
               <span>{t(UI.copyShareLink, lang)}</span>
             </button>
           </div>
@@ -222,21 +220,20 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
               audioEngine.playTap();
               onPreviewEnvelope(payload);
             }}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#f3cde0] bg-white py-2.5 text-xs font-extrabold text-[#a24a74] transition hover:bg-[#fff3f8] active:scale-95"
+            className="pressable flex w-full items-center justify-center gap-2 rounded-xl border border-[#e7d4de] bg-[#fffdfc] py-2.5 text-xs font-bold text-[#6d4557] hover:bg-[#fcf2f6]"
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-4 w-4" strokeWidth={1.9} />
             <span>{t(UI.previewEnvelope, lang)}</span>
           </button>
         </section>
 
-        {/* Right: Customizer Form */}
-        <section className="stationery-card space-y-5 rounded-[28px] p-4 sm:p-6 lg:col-span-7">
-          {/* 1. Star Kitty & Mood */}
+        {/* Customizer Form */}
+        <section className="stationery-card space-y-5 rounded-[22px] p-4 sm:p-6 lg:col-span-7">
           <div>
-            <label className="text-xs font-extrabold tracking-wide text-[#8c6b79] uppercase">
-              🐱 {t(UI.pickCat, lang)}
+            <label className="text-[11px] font-bold tracking-wider text-[#755b66] uppercase">
+              {t(UI.pickCat, lang)}
             </label>
-            <div className="no-scrollbar mt-2 flex items-center gap-2 overflow-x-auto pb-1">
+            <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
               {CATS.map((c) => {
                 const active = c.id === selectedCatId;
                 return (
@@ -247,10 +244,10 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                       audioEngine.playTap();
                       onSelectCat(c.id);
                     }}
-                    className={`shrink-0 rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    className={`pressable shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
                       active
-                        ? 'border-[#ff8ebb] bg-[#ffe7f2] text-[#a33b6d]'
-                        : 'border-[#f3dae7] bg-white text-[#7e5e6d]'
+                        ? 'border-[#c94a76] bg-[#fcebf1] text-[#b33c66]'
+                        : 'border-[#ebdce3] bg-white text-[#6e5460]'
                     }`}
                   >
                     {t(c.name, lang)}
@@ -259,7 +256,7 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
               })}
             </div>
 
-            <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto">
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {EXPRESSIONS.map((exp) => (
                 <button
                   key={exp}
@@ -268,10 +265,10 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                     audioEngine.playTap();
                     setExpression(exp);
                   }}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  className={`pressable rounded-full px-2.5 py-1 text-[11px] font-bold ${
                     expression === exp
-                      ? 'bg-[#a68cf7] text-white'
-                      : 'bg-[#f4efff] text-[#755da8]'
+                      ? 'bg-[#c94a76] text-white'
+                      : 'border border-[#ebdce3] bg-[#faf5f7] text-[#6e5460]'
                   }`}
                 >
                   {t(UI.expressions[exp], lang)}
@@ -280,10 +277,9 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
             </div>
           </div>
 
-          {/* 2. Stationery Theme */}
           <div>
-            <label className="text-xs font-extrabold tracking-wide text-[#8c6b79] uppercase">
-              🎨 {t(UI.pickTheme, lang)}
+            <label className="text-[11px] font-bold tracking-wider text-[#755b66] uppercase">
+              {t(UI.pickTheme, lang)}
             </label>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {CARD_THEMES.map((item) => {
@@ -300,9 +296,7 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                       background: `linear-gradient(135deg, ${item.bgStart}, ${item.bgEnd})`,
                       borderColor: active ? item.accent : item.border,
                     }}
-                    className={`flex items-center justify-center gap-1.5 rounded-2xl border-2 px-3 py-2.5 text-xs font-extrabold transition active:scale-95 ${
-                      active ? 'ring-2 ring-[#ff8ebb]/50' : ''
-                    }`}
+                    className="pressable flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold"
                   >
                     {active && <Check className="h-3.5 w-3.5" style={{ color: item.accent }} />}
                     <span style={{ color: item.ink }}>{t(item.name, lang)}</span>
@@ -312,13 +306,12 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
             </div>
           </div>
 
-          {/* 3. Stickers */}
           <div>
             <div className="flex items-center justify-between">
-              <label className="text-xs font-extrabold tracking-wide text-[#8c6b79] uppercase">
-                ✨ {t(UI.pickStickers, lang)}
+              <label className="text-[11px] font-bold tracking-wider text-[#755b66] uppercase">
+                {t(UI.pickStickers, lang)}
               </label>
-              <span className="text-[11px] font-bold text-[#b8678c]">
+              <span className="night-muted text-[11px] font-bold tabular-nums text-[#8e677a]">
                 {selectedStickers.length} / 4
               </span>
             </div>
@@ -339,23 +332,23 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                       toggleSticker(st.id);
                     }}
                     title={t(st.name, lang)}
-                    style={{ backgroundColor: unlocked ? st.color : '#f6eff3' }}
-                    className={`relative flex flex-col items-center justify-center rounded-2xl border-2 py-2 transition active:scale-95 ${
+                    style={{ backgroundColor: unlocked ? st.color : '#f4edf1' }}
+                    className={`pressable relative flex flex-col items-center justify-center rounded-xl border py-2 ${
                       !unlocked
-                        ? 'border-dashed border-[#e4cde0] opacity-75'
+                        ? 'border-dashed border-[#dac4d1] opacity-75'
                         : active
-                          ? 'border-[#ff8ebb] shadow-xs ring-2 ring-[#ffb7d5]/50'
-                          : 'border-white'
+                          ? 'border-[#c94a76] ring-1 ring-[#c94a76]'
+                          : 'border-[#ebdce3]'
                     }`}
                   >
                     {!unlocked && (
-                      <Lock className="absolute right-1.5 top-1.5 h-3 w-3 text-[#9a7689]" />
+                      <Lock className="absolute right-1.5 top-1.5 h-3 w-3 text-[#8a6d7b]" />
                     )}
-                    <span className={`text-2xl ${!unlocked ? 'opacity-45 grayscale' : ''}`}>
+                    <span className={`text-xl ${!unlocked ? 'opacity-45 grayscale' : ''}`}>
                       {st.emoji}
                     </span>
                     {!unlocked && st.unlockAdventDay && (
-                      <span className="text-[9px] font-extrabold text-[#b45581]">
+                      <span className="text-[9px] font-bold text-[#a84a72]">
                         D{st.unlockAdventDay}
                       </span>
                     )}
@@ -365,52 +358,47 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
             </div>
           </div>
 
-          {/* 4. To / From / Message */}
+          {/* 16px Inputs — prevents iOS focus zoom */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-extrabold text-[#7d5869]">
-                {t(UI.toLabel, lang)}
-              </label>
+              <label className="text-xs font-bold text-[#6e5360]">{t(UI.toLabel, lang)}</label>
               <input
                 type="text"
                 maxLength={50}
                 value={toName}
                 onChange={(e) => setToName(e.target.value)}
                 placeholder={t(UI.toPlaceholder, lang)}
-                className="mt-1 w-full rounded-2xl border-2 border-[#f2d3e3] bg-[#fffafc] px-3.5 py-2.5 text-sm font-bold text-[#5b414c] placeholder-[#bfa0b0] focus:border-[#ff8ebb] focus:outline-none"
+                enterKeyHint="next"
+                className="mt-1 w-full rounded-xl border border-[#e3d0da] bg-[#fffdfc] px-3.5 py-2.5 text-base font-semibold text-[#453039] placeholder-[#b299a6] focus:border-[#c94a76] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="text-xs font-extrabold text-[#7d5869]">
-                {t(UI.fromLabel, lang)}
-              </label>
+              <label className="text-xs font-bold text-[#6e5360]">{t(UI.fromLabel, lang)}</label>
               <input
                 type="text"
                 maxLength={50}
                 value={fromName}
                 onChange={(e) => setFromName(e.target.value)}
                 placeholder={t(UI.fromPlaceholder, lang)}
-                className="mt-1 w-full rounded-2xl border-2 border-[#f2d3e3] bg-[#fffafc] px-3.5 py-2.5 text-sm font-bold text-[#5b414c] placeholder-[#bfa0b0] focus:border-[#ff8ebb] focus:outline-none"
+                enterKeyHint="next"
+                className="mt-1 w-full rounded-xl border border-[#e3d0da] bg-[#fffdfc] px-3.5 py-2.5 text-base font-semibold text-[#453039] placeholder-[#b299a6] focus:border-[#c94a76] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-extrabold text-[#7d5869]">
-              {t(UI.messageLabel, lang)}
-            </label>
+            <label className="text-xs font-bold text-[#6e5360]">{t(UI.messageLabel, lang)}</label>
             <textarea
               rows={3}
               maxLength={240}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="mt-1 w-full resize-none rounded-2xl border-2 border-[#f2d3e3] bg-[#fffafc] px-3.5 py-2.5 text-sm font-bold text-[#5b414c] focus:border-[#ff8ebb] focus:outline-none"
+              className="mt-1 w-full resize-none rounded-xl border border-[#e3d0da] bg-[#fffdfc] px-3.5 py-2.5 text-base font-semibold text-[#453039] focus:border-[#c94a76] focus:outline-none"
             />
-            {/* Quick Bilingual Wish Presets */}
             <div className="mt-2">
-              <p className="mb-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#9e7488]">
-                <Sparkles className="h-3 w-3 text-[#f0a843]" />
+              <p className="night-muted mb-1.5 flex items-center gap-1 text-[11px] font-bold text-[#8a6d7b]">
+                <Sparkles className="h-3 w-3 text-[#b88228]" />
                 {t(UI.presetLabel, lang)}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -422,7 +410,7 @@ export const CardStudioRoom: React.FC<CardStudioRoomProps> = ({
                       audioEngine.playTap();
                       setMessage(t(preset, lang));
                     }}
-                    className="rounded-full border border-[#f2d3e3] bg-[#fff5fa] px-3 py-1 text-[11px] font-bold text-[#8c5270] transition hover:bg-[#ffe5f1] active:scale-95"
+                    className="pressable rounded-full border border-[#e7d4de] bg-[#fffdfc] px-3 py-1 text-[11px] font-bold text-[#6d4557] hover:bg-[#fcf2f6]"
                   >
                     #{idx + 1} {t(preset, lang).slice(0, 26)}…
                   </button>

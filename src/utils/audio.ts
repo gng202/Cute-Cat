@@ -1,4 +1,4 @@
-// Pure Web Audio API Pastel Christmas Music Box & Cozy "Mew Mew!" SFX Engine
+// Real Cat Meow & Purr AudioBuffer Engine + Soft Web Audio Christmas Music Box
 
 interface MelodyNote {
   midi: number; // 0 = rest
@@ -126,6 +126,14 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+type SampleKey = 'mewSoft' | 'mewKitten' | 'purr';
+
+const SAMPLE_URLS: Record<SampleKey, string> = {
+  mewSoft: `${import.meta.env.BASE_URL}audio/mew-soft.mp3`,
+  mewKitten: `${import.meta.env.BASE_URL}audio/mew-kitten.mp3`,
+  purr: `${import.meta.env.BASE_URL}audio/purr.mp3`,
+};
+
 class CozyAudioEngine {
   private ctx: AudioContext | null = null;
   private isPlaying = false;
@@ -133,6 +141,9 @@ class CozyAudioEngine {
   private noteIndex = 0;
   private timerId: number | null = null;
   private sfxEnabled = true;
+  private buffers: Partial<Record<SampleKey, AudioBuffer>> = {};
+  private loadingPromise: Promise<void> | null = null;
+  private activePurrSource: AudioBufferSourceNode | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -146,7 +157,29 @@ class CozyAudioEngine {
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
+    void this.preloadSamples();
     return this.ctx;
+  }
+
+  public preloadSamples(): Promise<void> {
+    if (typeof window === 'undefined' || !this.ctx) return Promise.resolve();
+    if (this.loadingPromise) return this.loadingPromise;
+
+    const ctx = this.ctx;
+    this.loadingPromise = Promise.all(
+      (Object.keys(SAMPLE_URLS) as SampleKey[]).map(async (key) => {
+        try {
+          const res = await fetch(SAMPLE_URLS[key]);
+          if (!res.ok) return;
+          const arr = await res.arrayBuffer();
+          this.buffers[key] = await ctx.decodeAudioData(arr);
+        } catch {
+          // Graceful synth fallback if audio sample unavailable
+        }
+      }),
+    ).then(() => undefined);
+
+    return this.loadingPromise;
   }
 
   public setSfxEnabled(enabled: boolean) {
@@ -161,7 +194,58 @@ class CozyAudioEngine {
     return this.isPlaying;
   }
 
-  private playMusicBoxTone(freq: number, durationSec: number, gainPeak = 0.085, delay = 0) {
+  private playBufferSample(
+    key: SampleKey,
+    options: {
+      playbackRate?: number;
+      volume?: number;
+      delay?: number;
+      offset?: number;
+      duration?: number;
+      fadeIn?: number;
+      fadeOut?: number;
+    } = {},
+  ): boolean {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    const buffer = this.buffers[key];
+    if (!buffer) return false;
+
+    const now = ctx.currentTime + (options.delay ?? 0);
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    source.playbackRate.setValueAtTime(options.playbackRate ?? 1, now);
+
+    const vol = options.volume ?? 0.55;
+    const offset = options.offset ?? 0;
+    const rawDuration = options.duration ?? Math.max(0.1, (buffer.duration - offset) / (options.playbackRate ?? 1));
+    const fadeIn = options.fadeIn ?? 0.015;
+    const fadeOut = options.fadeOut ?? 0.08;
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + fadeIn);
+    gain.gain.setValueAtTime(vol, Math.max(now + fadeIn, now + rawDuration - fadeOut));
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + rawDuration);
+
+    source.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (key === 'purr') {
+      try {
+        this.activePurrSource?.stop();
+      } catch {
+        // Already ended
+      }
+      this.activePurrSource = source;
+    }
+
+    source.start(now, offset, options.duration ? options.duration * (options.playbackRate ?? 1) : undefined);
+    source.stop(now + rawDuration + 0.03);
+    return true;
+  }
+
+  private playMusicBoxTone(freq: number, durationSec: number, gainPeak = 0.078, delay = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime + delay;
@@ -182,8 +266,8 @@ class CozyAudioEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.55, durationSec * 1.65));
 
     shimmerGain.gain.setValueAtTime(0.0001, now);
-    shimmerGain.gain.exponentialRampToValueAtTime(gainPeak * 0.22, now + 0.008);
-    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    shimmerGain.gain.exponentialRampToValueAtTime(gainPeak * 0.2, now + 0.008);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 
     osc1.connect(gain);
     osc2.connect(shimmerGain);
@@ -205,9 +289,9 @@ class CozyAudioEngine {
     const durSec = item.beats * beatSec;
 
     if (item.midi > 0) {
-      this.playMusicBoxTone(midiToFreq(item.midi), durSec, 0.075, 0);
+      this.playMusicBoxTone(midiToFreq(item.midi), durSec, 0.072, 0);
       if (item.harmony) {
-        this.playMusicBoxTone(midiToFreq(item.harmony), durSec * 1.2, 0.038, 0.02);
+        this.playMusicBoxTone(midiToFreq(item.harmony), durSec * 1.2, 0.036, 0.02);
       }
     }
 
@@ -252,146 +336,155 @@ class CozyAudioEngine {
     return this.getTrack();
   }
 
-  // Synthesize a single adorable kitten "mew" syllable with vowel formant sweep
-  private synthMeowSyllable(baseFreq: number, duration: number, delay = 0, peak = 0.095) {
+  // Fallback gentle synth meow while MP3 samples decode on very first click
+  private synthFallbackMeow(baseFreq: number, duration: number, delay = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime + delay;
-
     const osc = ctx.createOscillator();
-    const harmonic = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
-    const harmGain = ctx.createGain();
 
     osc.type = 'triangle';
-    harmonic.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq * 0.94, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.44, now + duration * 0.35);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.9, now + duration);
 
-    // Sweet upward kitten inflection then gentle downward tail: "m-eee-ow~"
-    osc.frequency.setValueAtTime(baseFreq * 0.92, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, now + duration * 0.36);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.06, now + duration * 0.78);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.88, now + duration);
-
-    harmonic.frequency.setValueAtTime(baseFreq * 1.84, now);
-    harmonic.frequency.exponentialRampToValueAtTime(baseFreq * 2.96, now + duration * 0.36);
-    harmonic.frequency.exponentialRampToValueAtTime(baseFreq * 1.76, now + duration);
-
-    // Bandpass/lowpass formant sweep gives a recognizable cute vowel quality
     filter.type = 'lowpass';
-    filter.Q.setValueAtTime(4.2, now);
+    filter.Q.setValueAtTime(4, now);
     filter.frequency.setValueAtTime(1100, now);
-    filter.frequency.exponentialRampToValueAtTime(2400, now + duration * 0.38);
+    filter.frequency.exponentialRampToValueAtTime(2200, now + duration * 0.38);
     filter.frequency.exponentialRampToValueAtTime(950, now + duration);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(peak, now + duration * 0.14);
-    gain.gain.setValueAtTime(peak * 0.85, now + duration * 0.58);
+    gain.gain.exponentialRampToValueAtTime(0.085, now + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    harmGain.gain.setValueAtTime(0.28, now);
-
     osc.connect(filter);
-    harmonic.connect(harmGain);
-    harmGain.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(now);
-    harmonic.start(now);
     osc.stop(now + duration + 0.03);
-    harmonic.stop(now + duration + 0.03);
   }
 
-  // Cute varied kitty meow for petting
+  // Real adorable single kitty meow (uses real recorded samples with playful pitch variance)
   public playMeow(isMascot = false) {
     if (!this.sfxEnabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
     if (isMascot) {
       this.playMewMew();
       return;
     }
-    const base = 520 + Math.random() * 190;
-    const dur = 0.24 + Math.random() * 0.08;
-    this.synthMeowSyllable(base, dur, 0, 0.09);
+
+    const playNow = () => {
+      const pickSoft = Math.random() > 0.42;
+      const key: SampleKey = pickSoft ? 'mewSoft' : 'mewKitten';
+      const rate = pickSoft ? 1.04 + Math.random() * 0.2 : 0.98 + Math.random() * 0.16;
+      const ok = this.playBufferSample(key, {
+        playbackRate: rate,
+        volume: 0.58,
+        fadeIn: 0.015,
+        fadeOut: 0.09,
+      });
+      if (!ok) {
+        this.synthFallbackMeow(580 + Math.random() * 140, 0.25);
+      }
+    };
+
+    if (this.buffers.mewSoft || this.buffers.mewKitten) {
+      playNow();
+    } else {
+      void this.preloadSamples().then(playNow);
+    }
   }
 
-  // Signature adorable double "Mew~ Mew!" voice!
+  // Real adorable signature double "Mew~ Mew!" sound effect!
   public playMewMew() {
     if (!this.sfxEnabled) return;
-    const base = 610 + Math.random() * 110;
-    this.synthMeowSyllable(base, 0.2, 0, 0.095);
-    this.synthMeowSyllable(base * 1.14, 0.24, 0.21, 0.105);
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const triggerDoubleMew = () => {
+      const jitter = (Math.random() - 0.5) * 0.06;
+      const ok1 = this.playBufferSample('mewSoft', {
+        playbackRate: 1.18 + jitter,
+        volume: 0.56,
+        delay: 0,
+        duration: 0.46,
+        fadeIn: 0.015,
+        fadeOut: 0.08,
+      });
+      const ok2 = this.playBufferSample('mewKitten', {
+        playbackRate: 1.16 + jitter,
+        volume: 0.52,
+        delay: 0.32,
+        duration: 0.62,
+        fadeIn: 0.015,
+        fadeOut: 0.12,
+      });
+      if (!ok1 && !ok2) {
+        this.synthFallbackMeow(640, 0.2, 0);
+        this.synthFallbackMeow(720, 0.24, 0.22);
+      }
+    };
+
+    if (this.buffers.mewSoft || this.buffers.mewKitten) {
+      triggerDoubleMew();
+    } else {
+      void this.preloadSamples().then(triggerDoubleMew);
+    }
   }
 
-  // Warm rhythmic ASMR kitty purr rumble + soft cozy shimmer
+  // Real warm cozy cat purring sound effect!
   public playPurr() {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
-    const now = ctx.currentTime;
-    const dur = 0.95;
 
-    const carrier = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const master = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
+    const triggerPurr = () => {
+      const ok = this.playBufferSample('purr', {
+        playbackRate: 1.0,
+        volume: 0.72,
+        offset: 0.35,
+        duration: 2.35,
+        fadeIn: 0.2,
+        fadeOut: 0.48,
+      });
+      if (!ok) {
+        this.playMusicBoxTone(midiToFreq(72), 0.45, 0.04, 0);
+      }
+    };
 
-    carrier.type = 'sawtooth';
-    carrier.frequency.setValueAtTime(54, now);
-    carrier.frequency.linearRampToValueAtTime(48, now + dur);
-
-    // Classic ~25Hz cat purr flutter
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(24, now);
-    lfoGain.gain.setValueAtTime(0.055, now);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(195, now);
-
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.075, now + 0.16);
-    master.gain.setValueAtTime(0.07, now + dur * 0.65);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(master.gain);
-    carrier.connect(filter);
-    filter.connect(master);
-    master.connect(ctx.destination);
-
-    carrier.start(now);
-    lfo.start(now);
-    carrier.stop(now + dur + 0.04);
-    lfo.stop(now + dur + 0.04);
-
-    // Gentle high bell warmth on top
-    this.playMusicBoxTone(midiToFreq(72), 0.45, 0.03, 0.05);
+    if (this.buffers.purr) {
+      triggerPurr();
+    } else {
+      void this.preloadSamples().then(triggerPurr);
+    }
   }
 
-  // Festive sleigh-bell jingle shimmer
   public playJingle() {
     if (!this.sfxEnabled) return;
     const notes = [88, 91, 95, 96, 91];
     notes.forEach((m, i) => {
-      this.playMusicBoxTone(midiToFreq(m), 0.22, 0.045, i * 0.048);
+      this.playMusicBoxTone(midiToFreq(m), 0.22, 0.042, i * 0.045);
     });
   }
 
-  // Soft sparkling bell pop for hanging tree ornaments
   public playOrnamentHang() {
     if (!this.sfxEnabled) return;
     const pool = [79, 81, 83, 84, 86, 88];
     const picked = pool[Math.floor(Math.random() * pool.length)];
-    this.playMusicBoxTone(midiToFreq(picked), 0.3, 0.06, 0);
-    this.playMusicBoxTone(midiToFreq(picked + 4), 0.24, 0.035, 0.055);
+    this.playMusicBoxTone(midiToFreq(picked), 0.28, 0.055, 0);
+    this.playMusicBoxTone(midiToFreq(picked + 4), 0.22, 0.032, 0.05);
   }
 
   public playTreat() {
     if (!this.sfxEnabled) return;
     const notes = [72, 76, 79, 84];
     notes.forEach((m, i) => {
-      this.playMusicBoxTone(midiToFreq(m), 0.28, 0.065, i * 0.065);
+      this.playMusicBoxTone(midiToFreq(m), 0.26, 0.06, i * 0.06);
     });
   }
 
@@ -399,20 +492,20 @@ class CozyAudioEngine {
     if (!this.sfxEnabled) return;
     const notes = [67, 72, 76, 79, 84];
     notes.forEach((m, i) => {
-      this.playMusicBoxTone(midiToFreq(m), 0.4, 0.075, i * 0.055);
+      this.playMusicBoxTone(midiToFreq(m), 0.38, 0.068, i * 0.05);
     });
   }
 
   public playTap() {
     if (!this.sfxEnabled) return;
-    this.playMusicBoxTone(midiToFreq(81), 0.14, 0.04, 0);
+    this.playMusicBoxTone(midiToFreq(81), 0.12, 0.036, 0);
   }
 
   public playEnvelopeOpen() {
     if (!this.sfxEnabled) return;
     const notes = [64, 67, 72, 76, 79, 84, 88];
     notes.forEach((m, i) => {
-      this.playMusicBoxTone(midiToFreq(m), 0.5, 0.07, i * 0.06);
+      this.playMusicBoxTone(midiToFreq(m), 0.48, 0.065, i * 0.055);
     });
   }
 }
