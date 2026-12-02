@@ -126,11 +126,10 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-type SampleKey = 'mewSoft' | 'mewKitten' | 'purr';
+type SampleKey = 'mew' | 'purr';
 
 const SAMPLE_URLS: Record<SampleKey, string> = {
-  mewSoft: `${import.meta.env.BASE_URL}audio/mew-soft.mp3`,
-  mewKitten: `${import.meta.env.BASE_URL}audio/mew-kitten.mp3`,
+  mew: `${import.meta.env.BASE_URL}audio/mew-mew.mp3`,
   purr: `${import.meta.env.BASE_URL}audio/purr.mp3`,
 };
 
@@ -367,74 +366,36 @@ class CozyAudioEngine {
     osc.stop(now + duration + 0.03);
   }
 
-  // Real adorable single kitty meow (uses real recorded samples with playful pitch variance)
+  // Real cute kitty meow using the user's uploaded MP3 (no screaming!)
   public playMeow(isMascot = false) {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    if (isMascot) {
-      this.playMewMew();
-      return;
-    }
-
-    const playNow = () => {
-      const pickSoft = Math.random() > 0.42;
-      const key: SampleKey = pickSoft ? 'mewSoft' : 'mewKitten';
-      const rate = pickSoft ? 1.04 + Math.random() * 0.2 : 0.98 + Math.random() * 0.16;
-      const ok = this.playBufferSample(key, {
+    const triggerMew = () => {
+      // Exact natural pitch (1.0) for Mew Mew; subtle gentle variation for café friends
+      const rate = isMascot ? 1.0 : 0.96 + Math.random() * 0.09;
+      const ok = this.playBufferSample('mew', {
         playbackRate: rate,
-        volume: 0.58,
-        fadeIn: 0.015,
-        fadeOut: 0.09,
+        volume: 0.72,
+        fadeIn: 0.01,
+        fadeOut: 0.04,
       });
       if (!ok) {
-        this.synthFallbackMeow(580 + Math.random() * 140, 0.25);
+        this.synthFallbackMeow(580, 0.24);
       }
     };
 
-    if (this.buffers.mewSoft || this.buffers.mewKitten) {
-      playNow();
+    if (this.buffers.mew) {
+      triggerMew();
     } else {
-      void this.preloadSamples().then(playNow);
+      void this.preloadSamples().then(triggerMew);
     }
   }
 
-  // Real adorable signature double "Mew~ Mew!" sound effect!
+  // Signature Mew Mew voice using the user's exact MP3 cleanly at natural pitch
   public playMewMew() {
-    if (!this.sfxEnabled) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const triggerDoubleMew = () => {
-      const jitter = (Math.random() - 0.5) * 0.06;
-      const ok1 = this.playBufferSample('mewSoft', {
-        playbackRate: 1.18 + jitter,
-        volume: 0.56,
-        delay: 0,
-        duration: 0.46,
-        fadeIn: 0.015,
-        fadeOut: 0.08,
-      });
-      const ok2 = this.playBufferSample('mewKitten', {
-        playbackRate: 1.16 + jitter,
-        volume: 0.52,
-        delay: 0.32,
-        duration: 0.62,
-        fadeIn: 0.015,
-        fadeOut: 0.12,
-      });
-      if (!ok1 && !ok2) {
-        this.synthFallbackMeow(640, 0.2, 0);
-        this.synthFallbackMeow(720, 0.24, 0.22);
-      }
-    };
-
-    if (this.buffers.mewSoft || this.buffers.mewKitten) {
-      triggerDoubleMew();
-    } else {
-      void this.preloadSamples().then(triggerDoubleMew);
-    }
+    this.playMeow(true);
   }
 
   // Real warm cozy cat purring sound effect!
